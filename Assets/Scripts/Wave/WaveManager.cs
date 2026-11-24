@@ -45,6 +45,8 @@ public class WaveManager : MonoBehaviour
 
     public void BeginWarning(WaveTrigger trigger)
     {
+        // Aree senza ondate (non ancora pronte) vengono ignorate: niente stop, niente Complete.
+        if (trigger == null || trigger.Rounds == null || trigger.Rounds.Count == 0) return;
         if (IsAlreadyCompleted(trigger) || state != WaveState.Scrolling) return;
 
         state = WaveState.Warning;
@@ -54,6 +56,8 @@ public class WaveManager : MonoBehaviour
 
     public void StartWave(WaveTrigger trigger)
     {
+        // Aree senza ondate (non ancora pronte) vengono ignorate: niente stop, niente Complete.
+        if (trigger == null || trigger.Rounds == null || trigger.Rounds.Count == 0) return;
         if (IsAlreadyCompleted(trigger)) return;
         // Va bene sia dopo il Warning sia se il trigger non aveva una distanza di avviso
         if (state != WaveState.Warning && state != WaveState.Scrolling) return;
@@ -189,10 +193,6 @@ public class WaveManager : MonoBehaviour
 
         TrackEnemy(enemy, point);
     }
-
-
-
-
 
 
     // Metodo per spawnare un nemico in un punto di spawn specifico

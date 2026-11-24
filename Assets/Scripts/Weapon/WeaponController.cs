@@ -137,6 +137,11 @@ public class WeaponController : MonoBehaviour
         if (currentWeaponLevel < weaponsData[(int)weaponEquip].levels.Length - 1)
         {
             currentWeaponLevel++;
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.WeaponType = weaponEquip;
+                GameManager.Instance.WeaponLevel = currentWeaponLevel;
+            }
             Debug.Log($"Weapon upgraded to level {currentWeaponLevel}");
         }
     }
@@ -145,6 +150,11 @@ public class WeaponController : MonoBehaviour
     {
         weaponEquip = type;
         currentWeaponLevel = level;
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.WeaponType = weaponEquip;
+            GameManager.Instance.WeaponLevel = currentWeaponLevel;
+        }
         Debug.Log($"Arma ripristinata: {weaponEquip} al livello {currentWeaponLevel}");
     }
 }

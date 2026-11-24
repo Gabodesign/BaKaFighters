@@ -18,9 +18,9 @@ GameObject:
   - component: {fileID: 6303866200325775744}
   - component: {fileID: 8899976353173466791}
   - component: {fileID: 6418400036146763792}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Deathfly
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -262,4 +262,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8641477710bae1e4a87eda77d23bed33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KamikazeMovement
-  detectionRadius: 12

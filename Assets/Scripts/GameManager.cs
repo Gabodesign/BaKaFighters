@@ -282,6 +282,15 @@ public class GameManager : MonoBehaviour
         float health = playerController != null ? playerController.health : 0f;
         float shield = playerController != null ? playerController.shield : 0f;
         float ki = playerController != null ? playerController.ki : 0f;
+        
+        WeaponController weaponController = FindAnyObjectByType<WeaponController>();
+        WeaponType capturedWeapon = weaponController != null ? weaponController.WeaponEquip : weaponType;
+        int capturedWeaponLevel = weaponController != null ? weaponController.currentWeaponLevel : weaponLevel;
+        if (weaponController != null)
+        {
+            weaponType = capturedWeapon;
+            weaponLevel = capturedWeaponLevel;
+        }
 
         float currentTimer = LevelUI.Instance != null ? LevelUI.Instance.Crono : 0f;
         Vector2 levelPos = DefaultLevelPos;
@@ -290,7 +299,7 @@ public class GameManager : MonoBehaviour
             levelPos = LevelUI.Instance.Level.transform.position;
         }
 
-        SaveData saveData = new SaveData
+        return new SaveData
         {
             LevelName = SceneManager.GetActiveScene().name,
             Score = score,
@@ -300,20 +309,26 @@ public class GameManager : MonoBehaviour
             HighScore = highScore,
             PosLevel = levelPos,
             SaveDate = System.DateTime.Now.ToString("dd/MM/yyyy - HH:mm"),
-            Weapon = WeaponType,
-            WeaponLevel = WeaponLevel,
+            Weapon = capturedWeapon,
+            WeaponLevel = capturedWeaponLevel,
             Health = health,
             Shield = shield,
             Ki = ki,
+            WavesCompleted = wavesCompleted,
             DestroyedIds = destroyedIds != null ? new List<string>(destroyedIds) : new List<string>()
         };
-        return saveData;
     }
     public void SaveCheckpoint()
     {
         checkpoint = CaptureState();
-        Debug.Log($"Checkpoint salvato: ondate {checkpoint.WavesCompleted}, score {checkpoint.Score}, " +
-                  $"distrutti {checkpoint.DestroyedIds.Count}, livello {checkpoint.PosLevel}");
+        checkpoint.WavesCompleted = wavesCompleted;
+        if (currentSlot >= 0 && currentSlot < saveSlots.Length && saveSlots[currentSlot] != null)
+        {
+            SaveData slotData = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(checkpoint));
+            slotData.SlotIndex = currentSlot;
+            slotData.IsFreshStart = false;
+            WriteSlot(slotData);
+        }
     }
 
     private void RespawnFromCheckpoint()
@@ -366,6 +381,7 @@ public class GameManager : MonoBehaviour
         timer = data.Timer;
         weaponType = data.Weapon;
         weaponLevel = data.WeaponLevel;
+        wavesCompleted = data.WavesCompleted;
         destroyedIds = new HashSet<string>(data.DestroyedIds ?? new List<string>());
         // Gli oggetti della nuova scena (LevelUI, PlayerController) leggono questi dati da soli
         pendingLoad = data.IsFreshStart ? null : data;
