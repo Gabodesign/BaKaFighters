@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 [CreateAssetMenu(fileName = "NewBossData", menuName = "BaKa/BossData")]
 public class BossData : ScriptableObject
@@ -5,19 +7,43 @@ public class BossData : ScriptableObject
     [Header("Dati Boss")]
     public string bossName = "name boss";
     public int scoreValue = 1000;
+    public float victoryDelay = 3f;
+
 
     [Header("statistiche")]
-    public float health = 100f;
+    public float maxHealth = 100f;
     public float faintDuration = 15f;
+    [Range(0f, 1f)]
+    public float phaseTwoThreshold = 0.5f;
+
+
+    [Header("Tempi (secondi)")]
+    public float introDuration = 2f;
+    public float transitionDuration = 2f;
+
     [Header("Animazioni Spine")]
     public string idleAnimation = "idle";
     public string faintStartAnimation = "Faint_preparazione";
     public string faintLoopAnimation = "Faint_Idle";
 
+    [Header("Animazioni Spine Attacco")]
+    public string cannonBoneName = "cannone4";
+    public string shootPrepAnim = "Sparo Cannone Peparazione";
+    public string shootAnim = "Sparo Cannone";
+    public string shootLoopAnim = "Sparo Cannone_Loop";
+
+    [Header("Fasi della BossFight")]
+    public List<BossPhase> phases = new List<BossPhase>();
 
     [Header("Hitbox")]
     public string bodySlotName = "Collider Testa";
     public string coreSlotName = "Collider Core";
+
+    public BossPhase GetPhase(int phaseNumber)
+    {
+        if (phases == null || phases.Count == 0) return new BossPhase();
+        return phases[Mathf.Clamp(phaseNumber - 1, 0, phases.Count - 1)];
+    }
 }
 
 
@@ -30,10 +56,16 @@ public class BossPhase
 
     [Header("Movimento")]
     public float moveSpeed = 1f;
+    public float moveAmplitude = 3f;
 
     [Header("Attacco")]
     public GameObject bulletPrefab;
+    public float attackInterval = 2f;
     public float bulletSpeed = 8f;
     public float bulletDamage = 1f;
-    public float attackInterval = 2f;
+    public int projectilesPerShot = 4;
+    public int volleysPerAttack = 3;
+    public float volleyInterval = 0.4f;
+    public float spreadAngle = 12f;
+    public bool aimAtPlayer = true;
 }

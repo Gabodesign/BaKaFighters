@@ -14,10 +14,39 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   bossName: TheBoy
   scoreValue: 3000
+  victoryDelay: 3
+  phaseTwoThreshold: 0.5
   health: 100
   faintDuration: 15
   idleAnimation: Idle
   faintStartAnimation: Faint_preparazione
   faintLoopAnimation: Faint_Idle
+  cannonBoneName: cannone4
+  shootPrepAnim: Sparo Cannone Peparazione
+  shootAnim: Sparo Cannone
+  shootLoopAnim: Sparo Cannone_Loop
+  phases:
+  - stunMax: 100
+    stunPerDamage: 1
+    moveSpeed: 1
+    moveAmplitude: 3
+    bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
+    bulletSpeed: 8
+    bulletDamage: 1
+    attackInterval: 2
+    projectilesPerShot: 4
+    spreadAngle: 12
+    aimAtPlayer: 1
+  - stunMax: 130
+    stunPerDamage: 1
+    moveSpeed: 1
+    moveAmplitude: 3
+    bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
+    bulletSpeed: 8
+    bulletDamage: 1
+    attackInterval: 2
+    projectilesPerShot: 6
+    spreadAngle: 12
+    aimAtPlayer: 1
   bodySlotName: Collider Testa
   coreSlotName: Collider Core

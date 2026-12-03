@@ -228,7 +228,7 @@ public class WaveManager : MonoBehaviour
             Debug.LogWarning("WaveManager: il layer 'Enemies' non esiste, non posso impostarlo ai nemici.");
             return;
         }
-        foreach(Transform transform in enemy.GetComponents<Transform>())
+        foreach(Transform transform in enemy.GetComponentsInChildren<Transform>())
         {
             transform.gameObject.layer = layer;
         }
