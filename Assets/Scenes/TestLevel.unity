@@ -11626,6 +11626,7 @@ MonoBehaviour:
   bodyHitBox: {fileID: 774187763}
   coreHitBox: {fileID: 1328000759}
   bossUI: {fileID: 715133586}
+  isVulnerable: 0
 --- !u!114 &715133586
 MonoBehaviour:
   m_ObjectHideFlags: 0

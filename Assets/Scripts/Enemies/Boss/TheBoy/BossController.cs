@@ -5,7 +5,6 @@ using UnityEngine;
 public class BossController : MonoBehaviour
 {
     //Stati del boss, per gestire le varie fasi della bossfight
-    public enum BossState{Waiting, Intro, Attack, Faint, Transition, Dead }
     [Header("Dati Boss")]
     [SerializeField] private SkeletonAnimation spine;
     [SerializeField] private BossData bossData;
@@ -15,16 +14,24 @@ public class BossController : MonoBehaviour
     [SerializeField] private BossHitBox bodyHitBox;
     [SerializeField] private BossHitBox coreHitBox;
     [SerializeField] private BossUI bossUI;
-    
-    private BossState state = BossState.Waiting;
+
+    [Header("Stati del boss")]
+    private StateMachine<IState> stateMachine;
+    private BossWaitingState waitingState;
+    private BossIntroState introState;
+    private BossAttackState attackState;
+    private BossFaintState faintState;
+    private BossTransitionState transitionState;
+    private BossDeadState deadState;
+
     private int phase = 1;
     private float health;
     private float stun;
     private float currentStunMax;
-
-    public BossState State => state;
+    public BossData Data => bossData;
+    public StateMachine<IState> StateMachine => stateMachine;
     public int Phase => phase;
-    public bool isVulnerable => state == BossState.Faint;
+    public bool isVulnerable;
 
     private void Awake()
     {
@@ -49,58 +56,50 @@ public class BossController : MonoBehaviour
         if (bossUI != null) bossUI.SetName(bossData.bossName); 
         health = bossData.maxHealth;
         currentStunMax = bossData.GetPhase(1).stunMax;
+
+        //Creare la macchina a stati e inizializzare gli stati del boss
+        stateMachine = new StateMachine<IState>();
+        waitingState = new BossWaitingState(this, stateMachine);
+        introState = new BossIntroState(this, stateMachine);
+        attackState = new BossAttackState(this, stateMachine);
+        faintState = new BossFaintState(this, stateMachine);
+        transitionState = new BossTransitionState(this, stateMachine);
+        deadState = new BossDeadState(this);
+        //Collego le transizioni tra gli stati del boss
+        waitingState.SetTransitions(introState);
+        introState.SetTransitions(attackState);
+        attackState.SetTransitions(faintState);
+        faintState.SetTransitions(attackState, transitionState, deadState);
+        transitionState.SetTransitions(attackState);
     }
 
     private void Start()
     {
-        //iniziamo la routine di intro del boss, che lo fa apparire e iniziare la bossfight
-        PlayAnimation(bossData.idleAnimation, true);
+
     }
     private void Update()
     {
-        
-    
-
-    //Fase di attacco, il boss attacca il giocatore con le sue mosse
-
-    //fase in Faint (Stordito), abilitiamo il coreHitBox e disabilitiamo il bodyHitBox, così il giocatore può colpire il boss al core per ucciderlo.
-
-    //Cambio fase del boss, con eventuale animazione di transizione 
-
+        stateMachine.Update();
     }
+
 
     //Aggiorna lo stato delle hitbox in base alla vulnerabilità del boss
-    public void UpdateHitBox()
+    public void SetHitbox(bool bodyActive, bool coreActive)
     {
-        if (bodyHitBox != null) bodyHitBox.gameObject.SetActive(!isVulnerable);
-        if (coreHitBox != null) coreHitBox.gameObject.SetActive(isVulnerable);
-    }
-
-    //Fase di waitinig, il boss è in attesa di essere attivato per iniziare la bossfight 
-    public void StartFight()
-    {
-        if(state != BossState.Waiting) return;
-        StartCoroutine(IntroRoutine());
-    }
-    
-    private IEnumerator IntroRoutine()
-    {
-        //iniziamo la routine di intro del boss, che lo fa apparire e iniziare la bossfight
-        state = BossState.Intro;
-        UpdateHitBox();
-        if (bossUI != null)
-        {
-            bossUI.Show();
-            bossUI.SetHealth(health, bossData.maxHealth, true);
-            bossUI.SetStun(stun, currentStunMax, true);
-
-        }
-        
-        yield return new WaitForSeconds(bossData.introDuration);
-        state = BossState.Attack;
+        if (bodyHitBox != null) bodyHitBox.gameObject.SetActive(bodyActive);
+        if (coreHitBox != null) coreHitBox.gameObject.SetActive(coreActive);
     }
 
 
+    public void StartWaitingBoss()
+    {
+        stateMachine.ChangeState(waitingState);
+    }
+
+    public void StartBossFight()
+    {
+        waitingState.StartFight();
+    }
     private void Flash()
     {
         if (hitEffect != null) hitEffect.FlashOnce();
@@ -114,7 +113,7 @@ public class BossController : MonoBehaviour
     }
 
     // Se l'animazione non esiste nello scheletro non facciamo andare in errore il boss
-    private bool PlayAnimation(string animationName, bool loop)
+    public bool PlayAnimation(string animationName, bool loop)
     {
         if (spine == null) return false;
         if (spine.Skeleton.Data.FindAnimation(animationName) == null) 

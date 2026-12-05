@@ -19,7 +19,7 @@ public class BossTrigger : MonoBehaviour
             if (AudioManager.instance != null)
                 AudioManager.instance.PlaySFX(AudioManager.instance.warning);
             if(bossUI != null) bossUI.StartWarning();
-            //funzionamento dello Start bossfight, fino a quando con trigger con StopLevel.
+            if (boss != null) boss.StartWaitingBoss();
         }
 
         if(other.CompareTag("StopLevel"))
@@ -27,8 +27,7 @@ public class BossTrigger : MonoBehaviour
             triggered = true;
             if(LevelScroller.Instance != null) LevelScroller.Instance.SetScrolling(false);
             if(bossUI != null) bossUI.StopWarning();
-            if(boss != null) boss.StartFight();
-
+            if (boss != null) boss.StartBossFight();
         }
     }
 }
