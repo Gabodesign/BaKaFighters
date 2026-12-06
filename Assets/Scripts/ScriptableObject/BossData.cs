@@ -53,9 +53,12 @@ public class BossPhase
     [Header("Fase di stordimento")]
     public float stunMax = 100f;
     public float stunPerDamage = 1f;
+    public float stunDecayPerSecond = 0f;
+    public float stunMaxGrowthPerFaint = 0f;
 
     [Header("Movimento")]
     public float moveSpeed = 1f;
+    public float moveCenterOffset = 0f;
     public float moveAmplitude = 3f;
 
     [Header("Attacco")]

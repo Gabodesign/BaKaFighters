@@ -18,5 +18,7 @@ public class BossHitBox : MonoBehaviour
         if (boss == null || !collision.gameObject.CompareTag("Bullet")) return;
         if(!collision.gameObject.TryGetComponent(out Projectile2D projectile)) return;
 
+        if (hitboxType == HitboxType.Body) boss.OnBodyHit(projectile.damage);
+        else boss.OnCoreHit(projectile.damage);
     }
 }

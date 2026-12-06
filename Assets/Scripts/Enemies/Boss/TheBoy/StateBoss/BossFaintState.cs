@@ -22,7 +22,7 @@ public class BossFaintState : IState
     }
     public void Enter()
     {
-       
+       Debug.Log("BossFaintState: Enter");
     }
 
     public void Update()

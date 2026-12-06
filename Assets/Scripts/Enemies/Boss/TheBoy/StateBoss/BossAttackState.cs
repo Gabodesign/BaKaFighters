@@ -25,22 +25,25 @@ public class BossAttackState : IState
     {
         boss.SetHitbox(bodyActive: true, coreActive: true);
         boss.PlayAnimation(boss.Data.idleAnimation, true);
-        StopCoroutine();
+        StopRoutines();
         attackCoroutine = boss.StartCoroutine(AttackLoop());
 
     }
 
     public void Update()
     {
-        
+        boss.UpdateMovementAndStunDecay();
+
+        if (boss.IsStunFull && faintState != null)
+            stateMachine.ChangeState(faintState);
     }
 
     public void Exit()
     {
-        
+        StopRoutines();
     }
 
-    private void StopCoroutine()
+    private void StopRoutines()
     {
         if (attackCoroutine != null)
         {

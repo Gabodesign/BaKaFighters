@@ -1,6 +1,7 @@
 using Spine.Unity;
 using System.Collections;
 using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
 
 public class BossController : MonoBehaviour
 {
@@ -24,6 +25,8 @@ public class BossController : MonoBehaviour
     private BossTransitionState transitionState;
     private BossDeadState deadState;
 
+    private float baseY;
+    private float moveTime;
     private Transform player;
     public BossData Data => bossData;
     public StateMachine<IState> StateMachine => stateMachine;
@@ -37,6 +40,7 @@ public class BossController : MonoBehaviour
     public float Health => health;
     public float Stun => stun;
     public float CurrentStunMax => currentStunMax;
+    public bool IsStunFull => stun >= currentStunMax;
     public bool IsVulnerableCore => stateMachine != null && stateMachine.GetCurrentState() == faintState;
     public bool IsDead => health <= 0f;
     private void Awake()
@@ -78,11 +82,6 @@ public class BossController : MonoBehaviour
         faintState.SetTransitions(attackState, transitionState, deadState);
         transitionState.SetTransitions(attackState);
     }
-
-    private void Start()
-    {
-
-    }
     private void Update()
     {
         stateMachine.Update();
@@ -120,6 +119,46 @@ public class BossController : MonoBehaviour
             spine.AnimationState.AddAnimation(0, Data.faintLoopAnimation, true, 0f);
     }
 
+
+    //Movimento su e giù del boss, con movimento fluido
+    public void UpdateMovementAndStunDecay()
+    {
+        BossPhase stats = CurrentPhaseStats;
+        moveTime += Time.deltaTime * stats.moveSpeed;
+
+        Vector3 pos = transform.localPosition;
+        pos.y = baseY + stats.moveCenterOffset + Mathf.Sin(moveTime) * stats.moveAmplitude;
+        transform.localPosition = pos;
+
+        // Se il giocatore non spara la barra scende da sola (solo nelle fasi che lo prevedono)
+        if (stats.stunDecayPerSecond > 0f && stun > 0f)
+        {
+            stun = Mathf.Max(0f, stun - stats.stunDecayPerSecond * Time.deltaTime);
+            if (bossUI != null) bossUI.SetStun(stun, currentStunMax, true);
+        }
+    }
+
+    public void OnBodyHit(float damage)
+    {
+        if (stateMachine.GetCurrentState() != attackState) return;
+
+        Flash();
+        stun = Mathf.Min(stun + damage * CurrentPhaseStats.stunPerDamage, currentStunMax);
+        if (bossUI != null) bossUI.SetStun(stun, currentStunMax);
+    }
+
+    //Colpo sul nucleo: toglie vita, ma solo mentre il boss è in Faint.</summary>
+    public void OnCoreHit(float damage)
+    {
+        if (stateMachine.GetCurrentState() != faintState) return;
+
+        Flash();
+        health = Mathf.Max(health - damage, 0f);
+        if (bossUI != null) bossUI.SetHealth(health, Data.maxHealth);
+    }
+
+
+    //Metodo per gestire il fuoco dei proiettili del boss, calcolando la posizione della canna e la direzione del fuoco in base alla posizione del giocatore
     public void FireVolley(BossPhase stats)
     {
         if (stats.bulletPrefab == null || spine == null)
@@ -159,6 +198,7 @@ public class BossController : MonoBehaviour
         if (AudioManager.instance != null) AudioManager.instance.PlaySFX(AudioManager.instance.bullet);
     }
 
+    //Metodo per ottenere la posizione della punta della canna del boss, utilizzando le ossa dello scheletro Spine
     private Vector3 GetCannonTip()
     {
         Spine.Bone bone = spine.Skeleton.FindBone(Data.cannonBoneName);
