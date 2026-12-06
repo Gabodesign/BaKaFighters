@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class BossAttackState : IState
@@ -5,6 +6,8 @@ public class BossAttackState : IState
     private readonly BossController boss;
     private readonly StateMachine<IState> stateMachine;
     private BossFaintState faintState;
+    private Coroutine attackCoroutine;
+
     public bool CanTakeDamage => true;
 
     public BossAttackState(BossController boss, StateMachine<IState> stateMachine)
@@ -20,7 +23,11 @@ public class BossAttackState : IState
 
     public void Enter()
     {
-        
+        boss.SetHitbox(bodyActive: true, coreActive: true);
+        boss.PlayAnimation(boss.Data.idleAnimation, true);
+        StopCoroutine();
+        attackCoroutine = boss.StartCoroutine(AttackLoop());
+
     }
 
     public void Update()
@@ -31,5 +38,40 @@ public class BossAttackState : IState
     public void Exit()
     {
         
+    }
+
+    private void StopCoroutine()
+    {
+        if (attackCoroutine != null)
+        {
+            boss.StopCoroutine(attackCoroutine);
+            attackCoroutine = null;
+        }
+    }
+
+    private IEnumerator AttackLoop()
+    {
+        while (true)
+        {
+            BossPhase stats = boss.CurrentPhaseStats;
+            yield return new WaitForSeconds(stats.attackInterval);
+            
+            // preparazione dell'attacco del boss qui
+            float prepTime = boss.PlayAnimationTimed(boss.Data.shootPrepAnim);
+            if (prepTime > 0f)
+                yield return new WaitForSeconds(prepTime);
+            //Sparo: esegui l'attacco del boss qui
+            boss.StartShootAnimation();
+            int volleyCount = Mathf.Max(1, stats.volleysPerAttack);
+
+            for(int i = 0; i < volleyCount; i++)
+            {
+                boss.FireVolley(stats); // Esegui l'attacco qui
+                if(i < volleyCount - 1)
+                    yield return new WaitForSeconds(stats.volleyInterval);
+            }
+
+            boss.PlayAnimation(boss.Data.idleAnimation, true);
+        }
     }
 }

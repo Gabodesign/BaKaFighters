@@ -15,9 +15,11 @@ MonoBehaviour:
   bossName: TheBoy
   scoreValue: 3000
   victoryDelay: 3
-  phaseTwoThreshold: 0.5
-  health: 100
+  maxHealth: 100
   faintDuration: 15
+  phaseTwoThreshold: 0.5
+  introDuration: 1
+  transitionDuration: 1
   idleAnimation: Idle
   faintStartAnimation: Faint_preparazione
   faintLoopAnimation: Faint_Idle
@@ -31,10 +33,12 @@ MonoBehaviour:
     moveSpeed: 1
     moveAmplitude: 3
     bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
+    attackInterval: 2
     bulletSpeed: 8
     bulletDamage: 1
-    attackInterval: 2
     projectilesPerShot: 4
+    volleysPerAttack: 3
+    volleyInterval: 0.4
     spreadAngle: 12
     aimAtPlayer: 1
   - stunMax: 130
@@ -42,10 +46,12 @@ MonoBehaviour:
     moveSpeed: 1
     moveAmplitude: 3
     bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
+    attackInterval: 2
     bulletSpeed: 8
     bulletDamage: 1
-    attackInterval: 2
     projectilesPerShot: 6
+    volleysPerAttack: 3
+    volleyInterval: 0.4
     spreadAngle: 12
     aimAtPlayer: 1
   bodySlotName: Collider Testa

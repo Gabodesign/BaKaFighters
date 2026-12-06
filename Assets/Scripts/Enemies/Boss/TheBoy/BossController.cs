@@ -24,15 +24,21 @@ public class BossController : MonoBehaviour
     private BossTransitionState transitionState;
     private BossDeadState deadState;
 
+    private Transform player;
+    public BossData Data => bossData;
+    public StateMachine<IState> StateMachine => stateMachine;
+    public BossUI BossUI => bossUI;
+    public BossPhase CurrentPhaseStats => bossData.GetPhase(phase);
     private int phase = 1;
     private float health;
     private float stun;
     private float currentStunMax;
-    public BossData Data => bossData;
-    public StateMachine<IState> StateMachine => stateMachine;
     public int Phase => phase;
-    public bool isVulnerable;
-
+    public float Health => health;
+    public float Stun => stun;
+    public float CurrentStunMax => currentStunMax;
+    public bool IsVulnerableCore => stateMachine != null && stateMachine.GetCurrentState() == faintState;
+    public bool IsDead => health <= 0f;
     private void Awake()
     {
         if (bossData == null)
@@ -53,9 +59,9 @@ public class BossController : MonoBehaviour
 
         if (spine == null) spine = GetComponent<SkeletonAnimation>();
         if (hitEffect == null) hitEffect = GetComponent<HitEffect>();
-        if (bossUI != null) bossUI.SetName(bossData.bossName); 
-        health = bossData.maxHealth;
-        currentStunMax = bossData.GetPhase(1).stunMax;
+        if (bossUI != null) bossUI.SetName(Data.bossName); 
+        health = Data.maxHealth;
+        currentStunMax = Data.GetPhase(1).stunMax;
 
         //Creare la macchina a stati e inizializzare gli stati del boss
         stateMachine = new StateMachine<IState>();
@@ -90,6 +96,7 @@ public class BossController : MonoBehaviour
         if (coreHitBox != null) coreHitBox.gameObject.SetActive(coreActive);
     }
 
+    //funzioni per gestire l'inizio della bossfight e la transizione tra gli stati
 
     public void StartWaitingBoss()
     {
@@ -100,13 +107,78 @@ public class BossController : MonoBehaviour
     {
         waitingState.StartFight();
     }
-    private void Flash()
+
+    public void StartShootAnimation()
+    {
+        if (PlayAnimation(Data.shootAnim, false) && spine != null)
+            spine.AnimationState.AddAnimation(0, Data.shootLoopAnim, true, 0f);
+    }
+
+    public void StartFaintAnimation()
+    {
+        if (PlayAnimation(Data.faintStartAnimation, false) && spine != null)
+            spine.AnimationState.AddAnimation(0, Data.faintLoopAnimation, true, 0f);
+    }
+
+    public void FireVolley(BossPhase stats)
+    {
+        if (stats.bulletPrefab == null || spine == null)
+        {
+            Debug.LogWarning($"{name}: manca il Bullet Prefab nella fase {phase} del Boss Data.");
+            return;
+        }
+
+        Vector3 origin = GetCannonTip();
+        Vector2 baseDir = Vector2.left;
+        if (stats.aimAtPlayer)
+        {
+            if (player == null)
+            {
+                GameObject p = GameObject.FindGameObjectWithTag("Player");
+                if (p != null) player = p.transform;
+            }
+            if (player != null) baseDir = ((Vector2)(player.position - origin)).normalized;
+        }
+
+        int count = Mathf.Max(1, stats.projectilesPerShot);
+        float baseAngle = Mathf.Atan2(baseDir.y, baseDir.x) * Mathf.Rad2Deg;
+        for (int i = 0; i < count; i++)
+        {
+            // Ventaglio centrato sulla direzione base
+            float angle = baseAngle + (i - (count - 1) * 0.5f) * stats.spreadAngle;
+            Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+
+            GameObject bullet = Instantiate(stats.bulletPrefab, origin, Quaternion.Euler(0f, 0f, angle));
+            if (bullet.TryGetComponent(out Projectile2D proj))
+            {
+                proj.Launch(dir, stats.bulletSpeed, stats.bulletDamage);
+                Destroy(bullet, proj.maxLifetime);
+            }
+        }
+
+        if (AudioManager.instance != null) AudioManager.instance.PlaySFX(AudioManager.instance.bullet);
+    }
+
+    private Vector3 GetCannonTip()
+    {
+        Spine.Bone bone = spine.Skeleton.FindBone(Data.cannonBoneName);
+        if (bone == null) return transform.position;
+
+        bone.LocalToWorld(bone.Data.Length, 0f, out float tipX, out float tipY);
+        Vector3 world = spine.transform.TransformPoint(new Vector3(tipX, tipY, 0f));
+        world.z = transform.position.z;
+        return world;
+    }
+
+
+    // effetto di flash quando il boss subisce danno
+    public void Flash()
     {
         if (hitEffect != null) hitEffect.FlashOnce();
     }
 
     // Come PlayAnimation, ma restituisce la durata dell'animazione (0 se non esiste)
-    private float PlayAnimationTimed(string animName)
+    public float PlayAnimationTimed(string animName)
     {
         if (!PlayAnimation(animName, false)) return 0f;
         return spine.Skeleton.Data.FindAnimation(animName).Duration;

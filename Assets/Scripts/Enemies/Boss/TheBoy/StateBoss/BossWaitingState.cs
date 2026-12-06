@@ -20,7 +20,6 @@ public class BossWaitingState : IState
 
     public void Enter()
     {
-        Debug.Log("BossWaitingState: Enter");
         boss.SetHitbox(bodyActive: false, coreActive: false);
         boss.PlayAnimation(boss.Data.idleAnimation, true);
     }
