@@ -18,7 +18,7 @@ public abstract class Enemy : MonoBehaviour
     {
         get { return data != null && data.canShoot; }
     }
-
+    public float SpeedMultiplier { get; set; } = 1f;
     public GameObject BulletPrefab
     {
         get { return data.bulletPrefab; }

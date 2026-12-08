@@ -9,6 +9,7 @@ public class BossFaintState : IState
     private BossTransitionState transitionState;
     private BossDeadState deadState;
     private Coroutine debrisRoutine;
+    private Coroutine enemyRoutine;
     private float startStun;
     private float elapsedTime;
 
@@ -34,6 +35,8 @@ public class BossFaintState : IState
         BossPhase stats = boss.CurrentPhaseStats;
         if (stats.debrisPrefabs != null && stats.debrisPrefabs.Length > 0 && stats.debrisForWave > 0)
             debrisRoutine = boss.StartCoroutine(DebrisLoop());
+        if (stats.enemyPrefabs != null && stats.enemyPrefabs.Length > 0 && stats.enemiesForWave > 0)
+            enemyRoutine = boss.StartCoroutine(EnemyLoop());
     }
 
     public void Update()
@@ -76,6 +79,11 @@ public class BossFaintState : IState
             boss.StopCoroutine(debrisRoutine);
             debrisRoutine = null;
         }
+        if (enemyRoutine != null)
+        {
+            boss.StopCoroutine(enemyRoutine);
+            enemyRoutine = null;
+        }
     }
 
     private IEnumerator DebrisLoop()
@@ -85,6 +93,14 @@ public class BossFaintState : IState
             BossPhase stats = boss.CurrentPhaseStats;
             yield return new WaitForSeconds(stats.debrisInterval);
             boss.DropDebris(stats);
+        }
+    }
+    private IEnumerator EnemyLoop()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(boss.CurrentPhaseStats.enemyInterval);
+            boss.SpawnEnemies(boss.CurrentPhaseStats);
         }
     }
 }

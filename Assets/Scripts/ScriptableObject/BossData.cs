@@ -87,7 +87,7 @@ public class BossPhase
     [Header("Spawn Nemici per seconda fase")]
 
     public GameObject[] enemyPrefabs;
-    public int enemyForWave = 3;
+    public int enemiesForWave = 3;
     public float enemyInterval = 3f;
     public float enemySpeed = 1.5f;
     public int limitMaxEnemiesAlive = 4;

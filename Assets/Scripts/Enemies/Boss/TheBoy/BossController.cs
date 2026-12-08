@@ -219,7 +219,40 @@ public class BossController : MonoBehaviour
 
     public void SpawnEnemies(BossPhase stats)
     {
+        Camera cam = Camera.main;
+        if (cam == null) return;
 
+        spawnedEnemies.RemoveAll(e => e == null);
+        float x = cam.ViewportToWorldPoint(new Vector3(1.1f, 0.5f, 0f)).x;
+        int layer = LayerMask.NameToLayer("Enemies");
+
+        for (int i = 0; i < stats.enemiesForWave; i++)
+        {
+            if (spawnedEnemies.Count >= stats.limitMaxEnemiesAlive) return;
+
+            GameObject prefab = stats.enemyPrefabs[Random.Range(0, stats.enemyPrefabs.Length)];
+            if (prefab == null) continue;
+
+            Vector3 pos = new Vector3(x, Random.Range(stats.limitEnemyMinY, stats.limitEnemyMaxY), transform.position.z);
+            GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
+            if (enemy.TryGetComponent(out Enemy enemyScript))
+            {
+                enemyScript.SpeedMultiplier = stats.enemySpeed;
+            }
+            if (layer >= 0)
+            {
+                foreach (Transform t in enemy.GetComponentsInChildren<Transform>(true))
+                    t.gameObject.layer = layer;
+            }
+            spawnedEnemies.Add(enemy);
+        }
+    }
+
+    public void DestroySpawnedEnemies()
+    {
+        foreach (GameObject e in spawnedEnemies)
+            if (e != null) Destroy(e);
+        spawnedEnemies.Clear();
     }
 
     //Metodo per gestire il fuoco dei proiettili del boss, calcolando la posizione della canna e la direzione del fuoco in base alla posizione del giocatore
