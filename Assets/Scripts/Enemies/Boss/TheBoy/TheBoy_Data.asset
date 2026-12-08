@@ -30,29 +30,73 @@ MonoBehaviour:
   phases:
   - stunMax: 100
     stunPerDamage: 1
+    stunDecayPerSecond: 0
+    stunMaxGrowthPerFaint: 0
     moveSpeed: 1
+    moveCenterOffset: 0
     moveAmplitude: 3
     bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
     attackInterval: 2
     bulletSpeed: 8
     bulletDamage: 1
-    projectilesPerShot: 4
+    projectilesPerShot: 3
     volleysPerAttack: 3
     volleyInterval: 0.4
     spreadAngle: 12
     aimAtPlayer: 1
+    debrisPrefabs: []
+    debrisForWave: 3
+    limitDebrisMinX: -8
+    limitDebrisMaxX: 10
+    debrisInterval: 3
+    debrisSpeed: 3
+    debrisDamage: 1
+    debrisLifeTime: 6
+    debrisRotationSpeed: 180
+    enemyPrefabs: []
+    enemyForWave: 3
+    enemyInterval: 3
+    enemySpeed: 1.5
+    limitMaxEnemiesAlive: 4
+    limitEnemyMinY: -3
+    limitEnemyMaxY: 3
   - stunMax: 130
     stunPerDamage: 1
-    moveSpeed: 1
+    stunDecayPerSecond: 0
+    stunMaxGrowthPerFaint: 0
+    moveSpeed: 1.5
+    moveCenterOffset: 0
     moveAmplitude: 3
     bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
     attackInterval: 2
-    bulletSpeed: 8
-    bulletDamage: 1
-    projectilesPerShot: 6
+    bulletSpeed: 10
+    bulletDamage: 2
+    projectilesPerShot: 5
     volleysPerAttack: 3
     volleyInterval: 0.4
     spreadAngle: 12
     aimAtPlayer: 1
+    debrisPrefabs:
+    - {fileID: 3478259942650594893, guid: 51c0c550b491c9b47a08283378ea1021, type: 3}
+    - {fileID: 3219831657434669381, guid: 4cede1aa7e18a5a45834301d8af9a782, type: 3}
+    - {fileID: 5715500048414525829, guid: bfd3a968df70c65438e29ae78b7a9d23, type: 3}
+    debrisForWave: 3
+    limitDebrisMinX: -8
+    limitDebrisMaxX: 10
+    debrisInterval: 3
+    debrisSpeed: 5
+    debrisDamage: 1
+    debrisLifeTime: 6
+    debrisRotationSpeed: 180
+    enemyPrefabs:
+    - {fileID: 1014347588851995778, guid: edccd3b1f12cf3643952e037c46316e1, type: 3}
+    - {fileID: 4789495837562154370, guid: 51efe933352d0c34c9aa0a02e8fbc4bd, type: 3}
+    - {fileID: 5358381935245597308, guid: 9cabe632732a68044b668200d2be0c4a, type: 3}
+    enemyForWave: 3
+    enemyInterval: 3
+    enemySpeed: 1.5
+    limitMaxEnemiesAlive: 4
+    limitEnemyMinY: -3
+    limitEnemyMaxY: 3
   bodySlotName: Collider Testa
   coreSlotName: Collider Core

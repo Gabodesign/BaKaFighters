@@ -5,7 +5,6 @@ public class BossWaitingState : IState
     private readonly BossController boss;
     private readonly StateMachine<IState> stateMachine;
     private BossIntroState introState;
-    public bool CanTakeDamage => false;
 
     public BossWaitingState(BossController boss, StateMachine<IState> stateMachine)
     {

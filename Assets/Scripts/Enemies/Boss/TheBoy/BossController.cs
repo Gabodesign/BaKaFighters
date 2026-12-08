@@ -1,7 +1,6 @@
 using Spine.Unity;
-using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
-using static UnityEngine.EventSystems.EventTrigger;
 
 public class BossController : MonoBehaviour
 {
@@ -32,6 +31,7 @@ public class BossController : MonoBehaviour
     public StateMachine<IState> StateMachine => stateMachine;
     public BossUI BossUI => bossUI;
     public BossPhase CurrentPhaseStats => bossData.GetPhase(phase);
+    private List<GameObject> spawnedEnemies = new List<GameObject>();
     private int phase = 1;
     private float health;
     private float stun;
@@ -43,9 +43,10 @@ public class BossController : MonoBehaviour
     public bool IsStunFull => stun >= currentStunMax;
     public bool IsVulnerableCore => stateMachine != null && stateMachine.GetCurrentState() == faintState;
     public bool IsDead => health <= 0f;
+    public bool EnterPhaseTwo => phase == 1 && health <= Data.maxHealth * Data.phaseTwoThreshold;
     private void Awake()
     {
-        if (bossData == null)
+        if (Data == null)
         {
             Debug.LogError("BossController: BossData non assegnato!");
             return;
@@ -95,6 +96,12 @@ public class BossController : MonoBehaviour
         if (coreHitBox != null) coreHitBox.gameObject.SetActive(coreActive);
     }
 
+    public void SetStunValue(float value, bool instant)
+    {
+        stun = Mathf.Clamp(value, 0f, currentStunMax);
+        if (bossUI != null) bossUI.SetStun(stun, currentStunMax, instant);
+    }
+
     //funzioni per gestire l'inizio della bossfight e la transizione tra gli stati
 
     public void StartWaitingBoss()
@@ -120,6 +127,24 @@ public class BossController : MonoBehaviour
     }
 
 
+    // Fine del Faint senza che la vita sia arrivata alla soglia: la barra riparte da zero con un massimo più alto
+    public void IncreaseStunMaxForNextFaint()
+    {
+        stun = 0f;
+        currentStunMax += CurrentPhaseStats.stunMaxGrowthPerFaint;
+        if (bossUI != null) bossUI.SetStun(stun, currentStunMax, true);
+    }
+
+    public void EnterPhaseTwoReset()
+    {
+        Debug.Log("Entriamo nella seconda fase del boss!");
+        phase = 2;
+        stun = 0f;
+        currentStunMax = Data.GetPhase(phase).stunMax;
+        if (bossUI != null) bossUI.SetStun(stun, currentStunMax, true);
+    }
+
+
     //Movimento su e giù del boss, con movimento fluido
     public void UpdateMovementAndStunDecay()
     {
@@ -138,6 +163,7 @@ public class BossController : MonoBehaviour
         }
     }
 
+    //colpo sul corpo: aumenta lo stordimento, ma non toglie vita al boss, fase solo in attacco
     public void OnBodyHit(float damage)
     {
         if (stateMachine.GetCurrentState() != attackState) return;
@@ -157,6 +183,44 @@ public class BossController : MonoBehaviour
         if (bossUI != null) bossUI.SetHealth(health, Data.maxHealth);
     }
 
+
+    public void DropDebris(BossPhase stats)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        // Altezza di partenza: appena sopra il bordo alto dello schermo
+        float spawnY = cam.ViewportToWorldPoint(new Vector3(0.5f, 1.1f, 0f)).y;
+        int count = stats.debrisForWave;
+        for (int i = 0; i < count; i++)
+        {
+            //limiti orizzontali per spawnare i detriti in modo casuale
+            float x = Mathf.Lerp(stats.limitDebrisMinX, stats.limitDebrisMaxX, (i + Random.value) / count);
+            Vector3 pos = new Vector3(x, spawnY, transform.position.z);
+            // Scegli un prefab casuale tra quelli disponibili per i detriti
+            GameObject prefab = stats.debrisPrefabs[Random.Range(0, stats.debrisPrefabs.Length)];
+            if (prefab == null) return;
+            // Instanzia il detrito e lancialo con le proprietà specificate
+            GameObject debris = Instantiate(prefab, pos, Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)));
+            if (debris.TryGetComponent(out BossDebris debrisScript))
+            {
+                float spin = stats.debrisRotationSpeed * (Random.value < 0.5f ? -1f : 1f);
+                debrisScript.Launch(stats.debrisSpeed, spin, stats.debrisLifeTime, stats.debrisDamage);
+            }
+            else
+            {
+                Debug.LogWarning($"{name}: il prefab {prefab.name} non ha lo script BossDebris!");
+                Destroy(debris);
+                return;
+            }
+        }
+    }
+
+
+    public void SpawnEnemies(BossPhase stats)
+    {
+
+    }
 
     //Metodo per gestire il fuoco dei proiettili del boss, calcolando la posizione della canna e la direzione del fuoco in base alla posizione del giocatore
     public void FireVolley(BossPhase stats)

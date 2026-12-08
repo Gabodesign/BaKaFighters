@@ -7,8 +7,8 @@ public class BossAttackState : IState
     private readonly StateMachine<IState> stateMachine;
     private BossFaintState faintState;
     private Coroutine attackCoroutine;
+    private Coroutine debrisRoutine;
 
-    public bool CanTakeDamage => true;
 
     public BossAttackState(BossController boss, StateMachine<IState> stateMachine)
     {
@@ -27,6 +27,10 @@ public class BossAttackState : IState
         boss.PlayAnimation(boss.Data.idleAnimation, true);
         StopRoutines();
         attackCoroutine = boss.StartCoroutine(AttackLoop());
+        // Avvia anche la routine per il lancio dei detriti, se configurata (questo caso solo fase 2)
+        BossPhase stats = boss.CurrentPhaseStats;
+        if (stats.debrisPrefabs != null && stats.debrisPrefabs.Length > 0 && stats.debrisForWave > 0)
+            debrisRoutine = boss.StartCoroutine(DebrisLoop());
 
     }
 
@@ -50,6 +54,12 @@ public class BossAttackState : IState
             boss.StopCoroutine(attackCoroutine);
             attackCoroutine = null;
         }
+
+        if (debrisRoutine != null)
+        {
+            boss.StopCoroutine(debrisRoutine);
+            debrisRoutine = null;
+        }
     }
 
     private IEnumerator AttackLoop()
@@ -65,8 +75,8 @@ public class BossAttackState : IState
                 yield return new WaitForSeconds(prepTime);
             //Sparo: esegui l'attacco del boss qui
             boss.StartShootAnimation();
-            int volleyCount = Mathf.Max(1, stats.volleysPerAttack);
 
+            int volleyCount = Mathf.Max(1, stats.volleysPerAttack);
             for(int i = 0; i < volleyCount; i++)
             {
                 boss.FireVolley(stats); // Esegui l'attacco qui
@@ -75,6 +85,16 @@ public class BossAttackState : IState
             }
 
             boss.PlayAnimation(boss.Data.idleAnimation, true);
+        }
+    }
+
+    private IEnumerator DebrisLoop()
+    {
+        while (true)
+        {
+            BossPhase stats = boss.CurrentPhaseStats;
+            yield return new WaitForSeconds(stats.debrisInterval);
+            boss.DropDebris(stats);
         }
     }
 }

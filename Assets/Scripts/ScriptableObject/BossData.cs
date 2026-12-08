@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 [CreateAssetMenu(fileName = "NewBossData", menuName = "BaKa/BossData")]
 public class BossData : ScriptableObject
@@ -71,4 +72,25 @@ public class BossPhase
     public float volleyInterval = 0.4f;
     public float spreadAngle = 12f;
     public bool aimAtPlayer = true;
+
+    [Header("Detriti")]
+    public GameObject[] debrisPrefabs;
+    public int debrisForWave = 3;
+    public float limitDebrisMinX = -8f;
+    public float limitDebrisMaxX = 10f;
+    public float debrisInterval = 3f;
+    public float debrisSpeed = 3f;
+    public float debrisDamage = 1f;
+    public float debrisLifeTime = 6f;
+    public float debrisRotationSpeed = 180f;
+
+    [Header("Spawn Nemici per seconda fase")]
+
+    public GameObject[] enemyPrefabs;
+    public int enemyForWave = 3;
+    public float enemyInterval = 3f;
+    public float enemySpeed = 1.5f;
+    public int limitMaxEnemiesAlive = 4;
+    public float limitEnemyMinY = -3f;
+    public float limitEnemyMaxY = 3f;
 }

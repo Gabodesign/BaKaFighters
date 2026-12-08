@@ -6,7 +6,6 @@ public class BossIntroState : IState
     private readonly StateMachine<IState> stateMachine;
     private BossAttackState attackState;
     private float elapsedTime;
-    public bool CanTakeDamage => false;
 
     public BossIntroState(BossController boss, StateMachine<IState> stateMachine)
     {
