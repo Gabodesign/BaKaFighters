@@ -29,6 +29,21 @@ public class GameManager : MonoBehaviour
     private SaveData checkpoint;
     private int wavesCompleted;
 
+    // Statistiche del livello per il punteggio finale
+    private int enemiesKilled;
+    private int enemiesTotal;
+    private bool levelCompleted;
+    private PlayerProfile profile;
+    private ScoreRules scoreRules;
+
+    /// <summary>Profilo del giocatore (record e gioco completato), salvato a parte dagli slot.</summary>
+    public PlayerProfile Profile => profile;
+    public int EnemiesKilled => enemiesKilled;
+    public int EnemiesTotal => enemiesTotal;
+
+    /// <summary>Morti di questa partita: le vite perse.</summary>
+    public int Deaths => InitialLives - playerLives;
+
     public bool HasCheckpoint => checkpoint != null;
     /// <summary>Ondate già completate in questa partita (le imposta il WaveManager).</summary>
     public int WavesCompleted
@@ -62,6 +77,17 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         LoadAllSlots();
+
+        profile = PlayerProfile.Load();
+        highScore = profile.highScore;
+
+        // Le regole del punteggio stanno in Resources/ScoreRules; se manca si usano i valori predefiniti
+        scoreRules = Resources.Load<ScoreRules>("ScoreRules");
+        if (scoreRules == null)
+        {
+            Debug.LogWarning("GameManager: manca l'asset 'ScoreRules' in Resources, uso i valori predefiniti.");
+            scoreRules = ScriptableObject.CreateInstance<ScoreRules>();
+        }
     }
 
 
@@ -83,6 +109,9 @@ public class GameManager : MonoBehaviour
         pendingLoad = null;
         checkpoint = null;
         wavesCompleted = 0;
+        enemiesKilled = 0;
+        enemiesTotal = 0;
+        levelCompleted = false;
         destroyedIds.Clear();
         Time.timeScale = 1f;
     }
@@ -122,11 +151,44 @@ public class GameManager : MonoBehaviour
         {
             LevelUI.Instance.UpdateScoreUI(score);
         }
+    }
 
-        if (score > highScore)
-        {
-            highScore = score;
-        }
+    public void RegisterEnemySpawn()
+    {
+        enemiesTotal++;
+    }
+
+    public void RegisterKill()
+    {
+        enemiesKilled++;
+    }
+
+    /// <summary>
+    /// Chiude il livello: calcola punteggio, bonus e voto, aggiorna e salva i record e apre la schermata Victory.
+    /// Si chiama quando il boss è morto.
+    /// </summary>
+    public LevelResult CompleteLevel(bool bossDefeated)
+    {
+        if (levelCompleted) return null;
+        levelCompleted = true;
+
+        float time = LevelUI.Instance != null ? LevelUI.Instance.Crono : timer;
+        LevelResult result = scoreRules.Calculate(
+            SceneManager.GetActiveScene().name, score, time, enemiesKilled, enemiesTotal,
+            playerLives, Deaths, bossDefeated);
+
+        result.isNewRecord = profile.RegisterResult(result);
+        // Il boss è l'ultimo scontro del gioco: sconfiggerlo vale come gioco completato
+        if (bossDefeated) profile.gameCompleted = true;
+        result.highScore = profile.highScore;
+        highScore = profile.highScore;
+        profile.Save();
+
+        Debug.Log($"Livello completato: totale {result.total}, voto {result.rank}, record {result.isNewRecord}");
+
+        if (VictoryUI.Instance != null) VictoryUI.Instance.Show(result);
+        else Debug.LogWarning("GameManager: nella scena manca il VictoryUI.");
+        return result;
     }
 
     public void TakeLife()
@@ -143,6 +205,9 @@ public class GameManager : MonoBehaviour
         weaponLevel = 0;
         weaponType = WeaponType.Bullet;
         timer = 0f;
+        wavesCompleted = 0;
+        enemiesKilled = 0;
+        enemiesTotal = 0;
         pendingLoad = null;
         destroyedIds.Clear(); // la scena si ricarica e tutti i nemici/pickup tornano
         Time.timeScale = 1f;
@@ -315,6 +380,7 @@ public class GameManager : MonoBehaviour
             Shield = shield,
             Ki = ki,
             WavesCompleted = wavesCompleted,
+            EnemiesKilled = enemiesKilled,
             DestroyedIds = destroyedIds != null ? new List<string>(destroyedIds) : new List<string>()
         };
     }
@@ -339,6 +405,8 @@ public class GameManager : MonoBehaviour
         weaponType = WeaponType.Bullet;
         weaponLevel = 0;
         wavesCompleted = checkpoint.WavesCompleted;
+        enemiesKilled = checkpoint.EnemiesKilled;
+        enemiesTotal = enemiesKilled; // i nemici ancora in vita si registrano da soli quando la scena riparte
         destroyedIds = new HashSet<string>(checkpoint.DestroyedIds ?? new List<string>());
 
         // Lavoriamo su una copia: il checkpoint originale resta intatto per una seconda morte
@@ -382,6 +450,10 @@ public class GameManager : MonoBehaviour
         weaponType = data.Weapon;
         weaponLevel = data.WeaponLevel;
         wavesCompleted = data.WavesCompleted;
+        enemiesKilled = data.EnemiesKilled;
+        enemiesTotal = enemiesKilled;
+        levelCompleted = false;
+        checkpoint = null;
         destroyedIds = new HashSet<string>(data.DestroyedIds ?? new List<string>());
         // Gli oggetti della nuova scena (LevelUI, PlayerController) leggono questi dati da soli
         pendingLoad = data.IsFreshStart ? null : data;
@@ -505,5 +577,6 @@ public class SaveData
     public float Ki;
     public bool FullHealthOnLoad;
     public int WavesCompleted;
+    public int EnemiesKilled;
     public List<string> DestroyedIds = new List<string>();
 }

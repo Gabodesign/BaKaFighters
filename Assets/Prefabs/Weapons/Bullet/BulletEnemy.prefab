@@ -81,7 +81,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1953149781
-  m_SortingLayer: 3
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_Sprite: {fileID: 21300000, guid: dad7de4775cd2b74bb7e24379a9ccc6a, type: 3}
   m_Color: {r: 1, g: 0, b: 0.4583192, a: 1}
@@ -170,7 +170,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cfc2660a1e8a284d9046992fbe87e1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile2D
-  maxLifetime: 3
+  maxLifetime: 10
   speed: 15
   damage: 5
 --- !u!114 &1832872710068964787

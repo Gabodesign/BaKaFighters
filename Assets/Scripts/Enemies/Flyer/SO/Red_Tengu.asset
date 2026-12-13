@@ -16,7 +16,7 @@ MonoBehaviour:
   maxHealth: 5
   moveSpeed: 2
   scoreValue: 10
-  touchDamage: 10
+  touchDamage: 2
   useTouchDamage: 1
   canMove: 1
   canShoot: 1

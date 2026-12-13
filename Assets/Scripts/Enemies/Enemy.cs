@@ -38,6 +38,11 @@ public abstract class Enemy : MonoBehaviour
     }
 
     public DIRECTION dir = DIRECTION.Forward;
+    // Statistiche del punteggio finale. Le ondate e il boss le cambiano per i nemici che creano
+    /// <summary>Se true il nemico entra nel totale su cui si calcola la percentuale di uccisioni.</summary>
+    public bool CountTowardsTotal { get; set; } = true;
+    /// <summary>Se true, quando il giocatore lo uccide conta come uccisione.</summary>
+    public bool CountKill { get; set; } = true;
 
     protected virtual void Awake()
     {
@@ -56,6 +61,11 @@ public abstract class Enemy : MonoBehaviour
         currentHealth = data.maxHealth;
         GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
         playerTransform = playerObject.transform;
+        // Si registra nel totale, a meno che sia un nemico già eliminato in un salvataggio (sparisce da solo)
+        bool alreadyDestroyed = TryGetComponent(out SaveableObject saveable) && GameManager.Instance != null
+                                && GameManager.Instance.IsDestroyed(saveable.Id);
+        if (CountTowardsTotal && !alreadyDestroyed && GameManager.Instance != null)
+            GameManager.Instance.RegisterEnemySpawn();
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -102,8 +112,11 @@ public abstract class Enemy : MonoBehaviour
         {
             // Accedi a scoreValue tramite "data"
             GameManager.Instance.AddPoint(data.scoreValue);
+
+            if (CountKill) GameManager.Instance.RegisterKill();
             if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
             Destroy(gameObject);
+            //Aggiungere Particle System
         }
     }
 }

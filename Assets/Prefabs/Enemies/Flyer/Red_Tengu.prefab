@@ -295,7 +295,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyShoot
   enemy: {fileID: 1857929929462975517}
   firePoint: {fileID: 7292064543562345880}
-  aim: 0
+  aim: 8
   projSpeed: 10
   projDamage: 5
   fireRate: 1

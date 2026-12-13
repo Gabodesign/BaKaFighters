@@ -22,6 +22,20 @@ public class EnemyShoot : MonoBehaviour
         FourShot,           // quattro colpi: destra/su/sinistra/giù
         AimAtPlayer         // mira verso il Player
     }
+
+    public enum FanDirection
+    {
+        Forward,            // +X locale (destra)
+        Backward,           // −X locale (sinistra)
+        Top,                // +Y locale (su)
+        Bottom,             // −Y locale (giù)
+        Player              // verso il Player
+    }
+    [Header("Ventaglio (solo con Aim = Fan)")]
+    [SerializeField] private int fanProjectiles = 5;
+    [SerializeField] private float fanSpreadAngle = 20f;
+    [SerializeField] private FanDirection fanDirection = FanDirection.Backward;
+
     [Header("Mira")]
     [SerializeField] private AimMode aim = AimMode.Forward;
     [SerializeField] private float projSpeed = 10f;
@@ -165,11 +179,50 @@ public class EnemyShoot : MonoBehaviour
                 break;
 
             case AimMode.AimAtPlayer:
+                if (TryGetPlayerDirection(out Vector2 toPlayer))
+                    list.Add(toPlayer);
                 break;
         }
 
         return list;
     }
+
+    private bool TryGetPlayerDirection(out Vector2 direction)
+    {
+        direction = Vector2.zero;
+        if (enemy == null || enemy.PlayerTransform == null) return false;
+
+        Vector3 origin = firePoint != null ? firePoint.position : transform.position;
+        Vector2 toPlayer = enemy.PlayerTransform.position - origin;
+        if (toPlayer.sqrMagnitude < 0.0001f) return false;
+
+        direction = toPlayer.normalized;
+        return true;
+    }
+
+    private void AddFan(List<Vector2> list, Vector2 right, Vector2 up)
+    {
+        Vector2 center;
+        switch (fanDirection)
+        {
+            case FanDirection.Forward: center = right; break;
+            case FanDirection.Top: center = up; break;
+            case FanDirection.Bottom: center = -up; break;
+            case FanDirection.Player:
+                if (!TryGetPlayerDirection(out center)) return;
+                break;
+            default: center = -right; break;
+        }
+
+        int count = Mathf.Max(1, fanProjectiles);
+        float baseAngle = Mathf.Atan2(center.y, center.x) * Mathf.Rad2Deg;
+        for (int i = 0; i < count; i++)
+        {
+            float angle = (baseAngle + (i - (count - 1) * 0.5f) * fanSpreadAngle) * Mathf.Deg2Rad;
+            list.Add(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)));
+        }
+    }
+
     void PlayAttackAnimation()
     {
         // Spine

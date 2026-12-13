@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7461e7b7e4094df408682fdd0e05ddc5, type: 3}
+  m_Name: ScoreRules
+  m_EditorClassIdentifier: Assembly-CSharp::ScoreRules
+  livesBonus: 0000000000000000fa000000f4010000
+  maxTimeBonus: 1000
+  parTimeSeconds: 480
+  zeroBonusTimeSeconds: 720
+  killTiers:
+  - minPercent: 90
+    bonus: 1000
+  - minPercent: 70
+    bonus: 500
+  - minPercent: 50
+    bonus: 250
+  bossDefeatedBonus: 1000
+  minTotalC: 4000
+  minTotalB: 6000
+  minTotalA: 8000
+  minTotalS: 10000
+  minTotalSPlus: 15000

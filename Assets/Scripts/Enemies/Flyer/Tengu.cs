@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class Tengu : Enemy
 {
@@ -40,6 +39,11 @@ public class Tengu : Enemy
             moveDirection = moveDirection.normalized;
         }
 
+        if (movement != null)
+        {
+            movement.Move();
+            return;
+        }
         // Accediamo a moveSpeed tramite "data"
         Vector3 delta = (Vector3)(moveDirection * data.moveSpeed * Time.deltaTime);
         transform.Translate(delta, Space.World);
