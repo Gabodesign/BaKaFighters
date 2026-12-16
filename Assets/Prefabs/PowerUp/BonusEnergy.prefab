@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 4296602066783906551}
   - component: {fileID: 9196657830266104093}
   - component: {fileID: 1814378712877879372}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: BonusEnergy
   m_TagString: PowerUp
   m_Icon: {fileID: 0}
@@ -81,7 +81,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1953149781
-  m_SortingLayer: 3
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_Sprite: {fileID: -1087566841, guid: 8b75cc39d39519142b4b948a581c6690, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

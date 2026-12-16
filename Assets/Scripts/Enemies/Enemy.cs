@@ -113,8 +113,12 @@ public abstract class Enemy : MonoBehaviour
             // Accedi a scoreValue tramite "data"
             GameManager.Instance.AddPoint(data.scoreValue);
 
-            if (CountKill) GameManager.Instance.RegisterKill();
-            if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
+            if (CountKill)
+            {
+                GameManager.Instance.RegisterKill();
+                if (PlayerController.Instance != null) PlayerController.Instance.AddKi(data.KiPoint);
+            }
+                if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
             Destroy(gameObject);
             //Aggiungere Particle System
         }

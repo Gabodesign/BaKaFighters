@@ -22,6 +22,33 @@ public class InputManager : MonoBehaviour,
     public event System.Action OnPause;
     public event System.Action OnCanceled;
     public event System.Action OnDeleteSave;
+    public event System.Action OnKiai;
+
+    [Header("Kiai")]
+    [SerializeField] private float kiaiTriggerThreshold = 0.5f;
+    private bool kiaiHeld;
+
+    private void Update()
+    {
+        if (controls == null || !controls.Player.enabled) return;
+
+        bool pressed = false;
+
+        Gamepad pad = testScheme == TestInputScheme.KeyboardMouseOnly ? null : Gamepad.current;
+        if (pad != null)
+        {
+            pressed = pad.leftShoulder.isPressed && pad.rightShoulder.isPressed
+                   && pad.leftTrigger.ReadValue() >= kiaiTriggerThreshold
+                   && pad.rightTrigger.ReadValue() >= kiaiTriggerThreshold;
+        }
+
+        Keyboard kb = testScheme == TestInputScheme.GamepadOnly ? null : Keyboard.current;
+        if (kb != null && kb.kKey.isPressed) pressed = true;
+
+        // Parte una volta sola per pressione: bisogna rilasciare prima di poterlo ripetere
+        if (pressed && !kiaiHeld) OnKiai?.Invoke();
+        kiaiHeld = pressed;
+    }
 
     private void Awake()
     {

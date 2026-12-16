@@ -1,4 +1,5 @@
 using Spine.Unity;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.InputSystem;
@@ -17,6 +18,8 @@ public class PlayerController : MonoBehaviour
     public bool isShooting = false;
     public Color colorDamage = new Color(1f, 0f, 0f, 1f);
     public Color colorHealth = new Color(0f, 1f, 0f, 1f);
+    public Color colorShield = new Color(0.3f, 0.7f, 1f, 1f);
+    public Color colorKi = new Color(1f, 0.9f, 0.3f, 1f);
     [Header("Component Player Health")]   
     [SerializeField] public float health;    
     [SerializeField] public float maxHealth;
@@ -36,12 +39,26 @@ public class PlayerController : MonoBehaviour
     private bool isDead;
     private BulletArm bulletArm;
     private Rigidbody2D rb;
+    private KiaiWave kiai;
+    public static PlayerController Instance { get; private set; }
+
+
 
     private void Awake()
     {
         skeletonAnimation = GetComponent<SkeletonAnimation>();
         hitEffect = GetComponent<HitEffect>();
         weaponController = GetComponent<WeaponController>();
+
+        Instance = this;
+
+        kiai = GetComponent<KiaiWave>();
+        if (kiai != null) kiai = gameObject.AddComponent<KiaiWave>();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     private void OnEnable()
@@ -52,6 +69,7 @@ public class PlayerController : MonoBehaviour
             InputManager.Instance.OnMove += HandleMoveInput;
             InputManager.Instance.OnFire += weaponController.ShotPressed;
             InputManager.Instance.OnFireCanceled += weaponController.ShotReleased;
+            InputManager.Instance.OnKiai += TryUseKiai;
         }
     }
     private void OnDisable()
@@ -62,6 +80,7 @@ public class PlayerController : MonoBehaviour
             InputManager.Instance.OnMove -= HandleMoveInput;
             InputManager.Instance.OnFire -= weaponController.ShotPressed;
             InputManager.Instance.OnFireCanceled -= weaponController.ShotReleased;
+            InputManager.Instance.OnKiai -= TryUseKiai;
         }
     }
 
@@ -185,10 +204,81 @@ public class PlayerController : MonoBehaviour
             hitEffect.FlashOnce(colorHealth, hitEffect.defaultDuration);
         }
     }
+    public bool AddShield(float amount)
+    {
+        if (shield >= maxShield) return false;
+
+        shield = Mathf.Clamp(shield + amount, 0f, maxShield);
+
+        if (UIController.Instance != null)
+        {
+            UIController.Instance.UpdateShieldSlider(shield, maxShield);
+        }
+
+        if (hitEffect != null)
+        {
+            hitEffect.FlashOnce(colorShield, hitEffect.defaultDuration);
+        }
+        return true;
+    }
+
+
+    // Punti Ki: li danno i nemici uccisi (EnemyData.KiPoint). Durante il Kiai non se ne guadagnano.
+    public void AddKi(float amount)
+    {
+        if (amount <= 0f || isDead) return;
+        if (kiai != null && kiai.IsActive) return;
+
+        ki = Mathf.Clamp(ki + amount, 0f, maxKi);
+
+        if (UIController.Instance != null)
+        {
+            UIController.Instance.UpdateKiSlider(ki, maxKi);
+        }
+    }
+
+    public bool IsKiFull => maxKi > 0f && ki >= maxKi;
+
+    // Il Kiai si usa solo a barra piena e la svuota del tutto
+    public void TryUseKiai()
+    {
+        if (isDead || !IsKiFull || kiai == null || kiai.IsActive) return;
+
+        ki = 0f;
+        if (UIController.Instance != null)
+        {
+            UIController.Instance.UpdateKiSlider(ki, maxKi);
+        }
+
+        if (hitEffect != null)
+        {
+            hitEffect.FlashOnce(colorKi, hitEffect.defaultDuration);
+        }
+        kiai.Fire(transform.position);
+    }
 
     public void TakeDamage(float damage)
     {
         if(isDead) return;
+        // Lo scudo assorbe il danno prima della vita; quello che avanza passa alla vita
+        if (shield > 0f)
+        {
+            float absorbed = Mathf.Min(shield, damage);
+            shield -= absorbed;
+            damage -= absorbed;
+
+            if (UIController.Instance != null)
+            {
+                UIController.Instance.UpdateShieldSlider(shield, maxShield);
+            }
+
+            if (damage <= 0f)
+            {
+                if (hitEffect != null) hitEffect.FlashOnce(colorShield, hitEffect.defaultDuration);
+                return;
+            }
+        }
+
         health -= damage;
 
         if(UIController.Instance != null)
