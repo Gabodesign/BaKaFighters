@@ -29,7 +29,8 @@ public class AudioManager : MonoBehaviour
     {
         if (instance == null) 
         {
-            instance = this;    
+            instance = this;
+            if (musicSource != null) musicSource.loop = true;
             DontDestroyOnLoad(gameObject);
         }
         else

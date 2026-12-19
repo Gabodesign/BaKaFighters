@@ -83,6 +83,12 @@ public class EnemySpawner : Enemy
         initialized = true;
     }
 
+    // OnEnable viene chiamato anche prima di Start: lì non si deve fare niente
+    private void OnEnable()
+    {
+        if (initialized) BeginSequence();
+    }
+
     private void BeginSequence()
     {
         if (sequenceStarted) return;
