@@ -92,6 +92,8 @@ public class MenuManager : MonoBehaviour
         if (optionsPanel != null) optionsPanel.SetActive(false);
         if (quitPanel != null) quitPanel.SetActive(false);
 
+        SetupOptionsPanel();
+
         if (fadeImage != null)
         {
             Color colore = fadeImage.color;
@@ -112,6 +114,108 @@ public class MenuManager : MonoBehaviour
         {
             OpenMainMenu();
         }
+
+        KeepOptionsFocus();
+    }
+
+    // ---------------- PANNELLO OPZIONI: focus ed evidenziazione ----------------
+
+    private GameObject lastOptionsSelected;
+
+    // Prepara il pannello Opzioni: evidenzia la voce selezionata e collega i tab ai sotto-pannelli
+    private void SetupOptionsPanel()
+    {
+        if (optionsPanel == null) return;
+
+        // Ogni voce navigabile (tab, slider, toggle, pulsanti) mostra quando è selezionata
+        foreach (Selectable selectable in optionsPanel.GetComponentsInChildren<Selectable>(true))
+        {
+            UISelectionHighlight highlight = selectable.GetComponent<UISelectionHighlight>();
+            if (highlight == null) highlight = selectable.gameObject.AddComponent<UISelectionHighlight>();
+            highlight.highlightColor = selectColor;
+        }
+
+        // I tab non cambiano il colore del testo quando selezionati: quel colore indica il tab attivo
+        Toggle[] tabs = { toggleAudio, toggleVideo, toggleComands, toggleResults };
+        foreach (Toggle tab in tabs)
+        {
+            if (tab == null) continue;
+            UISelectionHighlight tabHighlight = tab.GetComponent<UISelectionHighlight>();
+            if (tabHighlight != null) tabHighlight.keepLabelColor = true;
+            tab.onValueChanged.AddListener(_ => RefreshOptionsTabs());
+        }
+    }
+
+    // Mostra solo il sotto-pannello del tab attivo e colora il testo del tab attivo
+    private void RefreshOptionsTabs()
+    {
+        SetTab(toggleAudio, audioSettingsPanel);
+        SetTab(toggleVideo, videoSettingsPanel);
+        SetTab(toggleComands, comandsSettingsPanel);
+        SetTab(toggleResults, resultsSettingsPanel);
+    }
+
+    private void SetTab(Toggle tab, GameObject subPanel)
+    {
+        if (tab == null) return;
+        if (subPanel != null) subPanel.SetActive(tab.isOn);
+
+        TMP_Text label = tab.GetComponentInChildren<TMP_Text>(true);
+        if (label != null) label.color = tab.isOn ? selectColor : Color.white;
+    }
+
+    // Pannello/popup attualmente aperto tra quelli con voci navigabili (i popup prima, hanno la precedenza)
+    private GameObject GetActiveMenuPanel()
+    {
+        GameObject[] panels =
+        {
+            confirmNewGamePopup, overwriteNewGamePopup, newGamePopup, loadGamePopup, deleteSlotPopup,
+            optionsPanel, quitPanel, saveLoadPanel, mainMenuPanel
+        };
+        foreach (GameObject panel in panels)
+            if (panel != null && panel.activeInHierarchy) return panel;
+        return null;
+    }
+
+    // Evidenzia la voce selezionata in ogni menu e, se il focus si perde (click nel vuoto,
+    // voce disattivata), lo riporta sull'ultima voce usata del pannello aperto
+    private void KeepOptionsFocus()
+    {
+        if (!isGameStarted) return;
+
+        EventSystem es = EventSystem.current;
+        GameObject panel = GetActiveMenuPanel();
+        if (es == null || panel == null) return;
+
+        GameObject current = es.currentSelectedGameObject;
+        if (current != null && current.activeInHierarchy && current.transform.IsChildOf(panel.transform))
+        {
+            lastOptionsSelected = current;
+
+            // Voci create a runtime (es. gli slot) o senza evidenziazione: la aggiungiamo al volo
+            if (current.GetComponent<UISelectionHighlight>() == null && current.GetComponent<Selectable>() != null)
+            {
+                UISelectionHighlight h = current.AddComponent<UISelectionHighlight>();
+                h.highlightColor = selectColor;
+                h.OnSelect(null);
+            }
+            return;
+        }
+
+        // Focus perso o finito fuori dal pannello aperto: si torna all'ultima voce di QUESTO pannello
+        GameObject target = null;
+        if (lastOptionsSelected != null && lastOptionsSelected.activeInHierarchy
+            && lastOptionsSelected.transform.IsChildOf(panel.transform))
+            target = lastOptionsSelected;
+        else if (panel == optionsPanel && toggleAudio != null)
+            target = toggleAudio.gameObject;
+        else
+        {
+            Selectable first = panel.GetComponentInChildren<Selectable>(false);
+            if (first != null) target = first.gameObject;
+        }
+
+        if (target != null) es.SetSelectedGameObject(target);
     }
 
     private void OnEnable()
@@ -367,17 +471,17 @@ public class MenuManager : MonoBehaviour
     public void OpenOptions()
     {
         SetState(MenuState.Options);
-    
-        // 1. Forza lo stato logico iniziale
+
+        // Si parte sempre dal tab Audio
         toggleAudio.isOn = true;
         toggleVideo.isOn = false;
         toggleComands.isOn = false;
         toggleResults.isOn = false;
+        RefreshOptionsTabs();
 
-
-        // 2. LA SOLUZIONE: Forziamo il Toggle ad entrare in Select Mode.
-
-        StartCoroutine(SelectDefaultToggle());
+        // Il focus va sul tab Audio (un solo punto lo decide, così nessun altro lo ruba)
+        lastOptionsSelected = toggleAudio.gameObject;
+        SelectFirstButton(toggleAudio.gameObject);
     }
 
     public void OpenQuit()
@@ -411,6 +515,9 @@ public class MenuManager : MonoBehaviour
 
     private void SelectFirstButtonForState(MenuState state)
     {
+        // Il focus delle Opzioni lo gestisce OpenOptions (tab Audio)
+        if (state == MenuState.Options) return;
+
         var entry = firstSelectedPerState.Find(e => e.state == state);
         if (entry != null && entry.firstSelected != null)
         {
@@ -428,17 +535,6 @@ public class MenuManager : MonoBehaviour
     public void OnLevelScene()
     {
         StartCoroutine(LoadSceneWithFade(GameManager.FirstLevelScene));
-    }
-
-    private IEnumerator SelectDefaultToggle()
-    {
-        // Aspetta la fine del frame corrente in modo che la UI sia totalmente visibile ed attiva
-        yield return new WaitForEndOfFrame();
-
-        if (toggleAudio != null)
-        {
-            toggleAudio.Select(); // Attiva visivamente lo stato Selected/SelectMode
-        }
     }
 
     private IEnumerator LoadSceneWithFade(string sceneName)

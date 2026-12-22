@@ -9,6 +9,10 @@ public abstract class Enemy : MonoBehaviour
     protected HitEffect hitDamage;
     protected IEnemyMovement movement;
     [SerializeField] public bool isNormalized = true;
+
+    [Header("Esplosione alla morte")]
+    [SerializeField] private Color explosionColor = new Color(1f, 0.55f, 0.1f, 1f);
+    [SerializeField] private float explosionSize = 1f;
     private Transform playerTransform;
     private Rigidbody2D rb;
     // Se il player non esiste ancora (o è morto) si ritenta la ricerca invece di andare in errore
@@ -105,6 +109,7 @@ public abstract class Enemy : MonoBehaviour
                 {
 
                     if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
+                    ExplosionEffect.Play(transform.position, explosionColor, explosionSize);
                     Destroy(gameObject);
                 }
             }
@@ -131,8 +136,8 @@ public abstract class Enemy : MonoBehaviour
                 if (PlayerController.Instance != null) PlayerController.Instance.AddKi(data.KiPoint);
             }
                 if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
+            ExplosionEffect.Play(transform.position, explosionColor, explosionSize);
             Destroy(gameObject);
-            //Aggiungere Particle System
         }
     }
 }

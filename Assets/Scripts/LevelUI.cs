@@ -190,7 +190,8 @@ public class LevelUI : MonoBehaviour
 
         while (time < fadeDuration)
         {
-            time += Time.deltaTime;
+            // tempo reale: durante il countdown iniziale il timeScale è 0
+            time += Time.unscaledDeltaTime;
             canvasGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, time / fadeDuration);
             yield return null;
         }

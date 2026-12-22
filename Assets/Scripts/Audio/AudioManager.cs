@@ -22,9 +22,9 @@ public class AudioManager : MonoBehaviour
     public AudioClip waveComplete;
     public AudioClip bullet;
     public AudioClip hit;
-
     private AudioClip music;
-
+    public AudioClip tickClip;
+    public AudioClip goClip;
     private void Awake()
     {
         if (instance == null) 
@@ -62,6 +62,14 @@ public class AudioManager : MonoBehaviour
             musicDaRiprodurre = musicLevel;
         }
 
+        // Se nel livello c'è il countdown iniziale la musica resta ferma: la fa partire lui dopo il GO (PlayLevelMusic)
+        if (scene.name == "TestLevel" && LevelCountdown.Instance != null && musicSource != null)
+        {
+            musicSource.Stop();
+            musicSource.clip = musicLevel;
+            return;
+        }
+
         if (musicDaRiprodurre != null && musicSource.clip != musicDaRiprodurre)
         {
             musicSource.Stop();
@@ -74,6 +82,14 @@ public class AudioManager : MonoBehaviour
     {
         if (clip == null || SFXSource == null) return;
         SFXSource.PlayOneShot(clip);
+    }
+
+    /// <summary>Fa partire la musica del livello dall'inizio (la chiama il countdown dopo il GO).</summary>
+    public void PlayLevelMusic()
+    {
+        if (musicSource == null || musicLevel == null) return;
+        musicSource.clip = musicLevel;
+        musicSource.Play();
     }
 
     public void RestartMusic()
