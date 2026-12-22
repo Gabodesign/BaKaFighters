@@ -1,5 +1,4 @@
 using Spine.Unity;
-using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.InputSystem;
@@ -8,6 +7,8 @@ public class PlayerController : MonoBehaviour
     
     [Header("Movement Settings")]            // Sezione per i parametri di movimento
     public float moveSpeed = 5f;
+    [SerializeField] private Vector2 limitX = new Vector2(-8f, 10f);   // limiti orizzontali del player
+    [SerializeField] private Vector2 limitY = new Vector2(-7f, 7f);    // limiti verticali del player
 
     [Header("Spine character")]              // Sezione per riferimenti legati al personaggio Spine
     private SkeletonAnimation skeletonAnimation;
@@ -53,7 +54,7 @@ public class PlayerController : MonoBehaviour
         Instance = this;
 
         kiai = GetComponent<KiaiWave>();
-        if (kiai != null) kiai = gameObject.AddComponent<KiaiWave>();
+        if (kiai == null) kiai = gameObject.AddComponent<KiaiWave>();
     }
 
     private void OnDestroy()
@@ -61,32 +62,43 @@ public class PlayerController : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    private void OnEnable()
+    private bool inputSubscribed;
+
+    // Se l'InputManager non esiste ancora in OnEnable si riprova in Start
+    private void SubscribeInput()
     {
-        if (InputManager.Instance != null && InputManager.Instance.controls != null)
+        if (inputSubscribed) return;
+        if (InputManager.Instance != null && InputManager.Instance.controls != null && weaponController != null)
         {
-            
             InputManager.Instance.OnMove += HandleMoveInput;
             InputManager.Instance.OnFire += weaponController.ShotPressed;
             InputManager.Instance.OnFireCanceled += weaponController.ShotReleased;
             InputManager.Instance.OnKiai += TryUseKiai;
+            inputSubscribed = true;
         }
+    }
+
+    private void OnEnable()
+    {
+        SubscribeInput();
     }
     private void OnDisable()
     {
-        if (InputManager.Instance != null && InputManager.Instance.controls != null)
+        if (!inputSubscribed) return;
+        if (InputManager.Instance != null && weaponController != null)
         {
-            
             InputManager.Instance.OnMove -= HandleMoveInput;
             InputManager.Instance.OnFire -= weaponController.ShotPressed;
             InputManager.Instance.OnFireCanceled -= weaponController.ShotReleased;
             InputManager.Instance.OnKiai -= TryUseKiai;
         }
+        inputSubscribed = false;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        SubscribeInput();
         bulletArm = GetComponent<BulletArm>();
         rb = GetComponent<Rigidbody2D>();
         health = maxHealth;
@@ -171,7 +183,7 @@ public class PlayerController : MonoBehaviour
     private void CalculateMovement()
     {
         //limitazione movimento player
-        transform.position = new Vector3(Mathf.Clamp(transform.position.x,-8f, 10f), Mathf.Clamp(transform.position.y, -7f, 7f), 0);
+        transform.position = new Vector3(Mathf.Clamp(transform.position.x, limitX.x, limitX.y), Mathf.Clamp(transform.position.y, limitY.x, limitY.y), 0);
     }
 
 

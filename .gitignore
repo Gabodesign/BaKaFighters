@@ -21,3 +21,5 @@ UserSettings/
 *.opendb
 *.VC.db
 .DS_Store
+# Build compressa
+Build.rar

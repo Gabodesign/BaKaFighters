@@ -14,6 +14,7 @@ public class KamikazeMovement : MonoBehaviour, IEnemyMovement
         if (enemy != null) 
         {
             //movimento Kaminkaze verso il player
+            if (enemy.PlayerTransform == null) return;
             Vector2 direction = ((Vector2)enemy.PlayerTransform.position - enemy.Rb.position).normalized;
             enemy.Rb.linearVelocity = direction * enemy.MoveSpeed;
         }

@@ -11,9 +11,23 @@ public abstract class Enemy : MonoBehaviour
     [SerializeField] public bool isNormalized = true;
     private Transform playerTransform;
     private Rigidbody2D rb;
-    public Transform PlayerTransform => playerTransform;
+    // Se il player non esiste ancora (o è morto) si ritenta la ricerca invece di andare in errore
+    public Transform PlayerTransform
+    {
+        get
+        {
+            if (playerTransform == null)
+            {
+                GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+                if (playerObject != null) playerTransform = playerObject.transform;
+            }
+            return playerTransform;
+        }
+    }
     public Rigidbody2D Rb => rb;
-    public float DistanceToPlayer => (transform.position - playerTransform.position).sqrMagnitude;
+    public float DistanceToPlayer => PlayerTransform != null
+        ? (transform.position - PlayerTransform.position).sqrMagnitude
+        : float.MaxValue;
     public bool CanShoot
     {
         get { return data != null && data.canShoot; }
@@ -59,8 +73,6 @@ public abstract class Enemy : MonoBehaviour
     {
         // Inizializziamo la vita corrente del singolo nemico con la massima del data
         currentHealth = data.maxHealth;
-        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
-        playerTransform = playerObject.transform;
         // Si registra nel totale, a meno che sia un nemico già eliminato in un salvataggio (sparisce da solo)
         bool alreadyDestroyed = TryGetComponent(out SaveableObject saveable) && GameManager.Instance != null
                                 && GameManager.Instance.IsDestroyed(saveable.Id);
