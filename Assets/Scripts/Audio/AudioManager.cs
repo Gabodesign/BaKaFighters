@@ -22,9 +22,16 @@ public class AudioManager : MonoBehaviour
     public AudioClip waveComplete;
     public AudioClip bullet;
     public AudioClip hit;
+    public AudioClip powerupWeapon;
+    public AudioClip powerupShield;
+    public AudioClip powerupHealing;
+    public AudioClip attention;
     private AudioClip music;
     public AudioClip tickClip;
     public AudioClip goClip;
+    public AudioClip explosionEnemy;
+    public AudioClip explosionBoss;
+    public AudioClip stageComplete;
     private void Awake()
     {
         if (instance == null) 
@@ -39,6 +46,43 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    // Sorgente dedicata ai suoni in loop (warning / attention), creata da codice sullo stesso mixer degli effetti
+    private AudioSource loopSource;
+
+    /// <summary>Fa suonare la clip in loop finché non si chiama StopLoop.</summary>
+    public void PlayLoop(AudioClip clip)
+    {
+        if (clip == null || SFXSource == null) return;
+
+        if (loopSource == null)
+        {
+            loopSource = gameObject.AddComponent<AudioSource>();
+            loopSource.playOnAwake = false;
+            loopSource.loop = true;
+        }
+
+        loopSource.outputAudioMixerGroup = SFXSource.outputAudioMixerGroup;
+        loopSource.volume = SFXSource.volume;
+        loopSource.clip = clip;
+        loopSource.Play();
+    }
+
+    public void StopLoop()
+    {
+        if (loopSource == null) return;
+        loopSource.Stop();
+        loopSource.clip = null;
+    }
+
+    private void Update()
+    {
+        if (loopSource == null || loopSource.clip == null) return;
+
+        // Con il gioco fermo (pausa, game over) anche l'allarme si ferma
+        if (Time.timeScale == 0f) loopSource.Pause();
+        else loopSource.UnPause();
+    }
+
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -51,6 +95,7 @@ public class AudioManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        StopLoop(); // cambiando o ricaricando scena non deve restare l'allarme acceso
         AudioClip musicDaRiprodurre = null;
 
         if (scene.name == "MainMenu")

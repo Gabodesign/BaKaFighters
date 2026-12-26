@@ -17,7 +17,7 @@ public class BossTrigger : MonoBehaviour
         {
             warned = true;
             if (AudioManager.instance != null)
-                AudioManager.instance.PlaySFX(AudioManager.instance.warning);
+                AudioManager.instance.PlayLoop(AudioManager.instance.attention);
             if(bossUI != null) bossUI.StartWarning();
             if (boss != null) boss.StartWaitingBoss();
         }
@@ -27,6 +27,7 @@ public class BossTrigger : MonoBehaviour
             triggered = true;
             if(LevelScroller.Instance != null) LevelScroller.Instance.SetScrolling(false);
             if(bossUI != null) bossUI.StopWarning();
+            if (AudioManager.instance != null) AudioManager.instance.StopLoop();
             if (boss != null) boss.StartBossFight();
         }
     }

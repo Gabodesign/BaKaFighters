@@ -19,6 +19,11 @@ public class KiaiWave : MonoBehaviour
     [SerializeField] private string sortingLayer = "Foreground";
     [SerializeField] private int sortingOrder = 100;
 
+    [Header("Particle System (facoltativo)")]
+    [Tooltip("Prefab con il tuo Particle System dell'onda. Vuoto = onda di riserva creata da codice. " +
+             "Il raggio che raggiunge deve corrispondere a Max Radius, che decide dove fa danno.")]
+    [SerializeField] private ParticleSystem wavePrefab;
+
     [Header("Effetto sul gioco")]
     [Tooltip("Danno dato una volta sola a ogni nemico toccato dall'onda")]
     [SerializeField] private float damage = 50f;
@@ -47,7 +52,8 @@ public class KiaiWave : MonoBehaviour
     {
         IsActive = true;
 
-        if (wave == null) wave = BuildWave();
+        if (wave == null)
+            wave = wavePrefab != null ? Instantiate(wavePrefab) : BuildWave();
         wave.transform.position = new Vector3(origin.x, origin.y, 0f);
         wave.Clear();
         wave.Play();

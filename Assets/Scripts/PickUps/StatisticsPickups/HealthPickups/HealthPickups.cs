@@ -25,6 +25,7 @@ public class HealthPickups : MonoBehaviour
 
                 consumato = true;
                 if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
+                AudioManager.instance.PlaySFX(AudioManager.instance.powerupHealing);
                 Destroy(gameObject);
             }
         }

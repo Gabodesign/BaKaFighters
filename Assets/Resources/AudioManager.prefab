@@ -55,8 +55,20 @@ MonoBehaviour:
   cancel: {fileID: 8300000, guid: 4ea60881117e6af4185aaff0289843aa, type: 3}
   pause: {fileID: 8300000, guid: ea709bda5f6dfd945b27aff526c68549, type: 3}
   unpause: {fileID: 8300000, guid: 4ea60881117e6af4185aaff0289843aa, type: 3}
+  gameOver: {fileID: 8300000, guid: b52881ee82fb1344fa4fcaa5eba3bfb9, type: 3}
+  warning: {fileID: 8300000, guid: 7475b224df58dde4fa9fa4dda1caf229, type: 3}
+  waveComplete: {fileID: 8300000, guid: f014262fb5af8b84092643e587b50f55, type: 3}
   bullet: {fileID: 8300000, guid: c5a5676621f52d545bb13a4ceead3e66, type: 3}
   hit: {fileID: 8300000, guid: b4d90f26ef0929b4b8b717142590cf77, type: 3}
+  powerupWeapon: {fileID: 8300000, guid: d807639df78a8694a857f23e78435e9f, type: 3}
+  powerupShield: {fileID: 8300000, guid: 8202e900565810c47abac538c4f60af0, type: 3}
+  powerupHealing: {fileID: 8300000, guid: b7440d0f39fd69d4f940d0f9e595f47e, type: 3}
+  attention: {fileID: 8300000, guid: 42f8d13418313964584e311090bd2ebd, type: 3}
+  tickClip: {fileID: 8300000, guid: fc8df6a74f6c0864fb9082e6feaed7b0, type: 3}
+  goClip: {fileID: 8300000, guid: fc8df6a74f6c0864fb9082e6feaed7b0, type: 3}
+  explosionEnemy: {fileID: 8300000, guid: f765753f1f517b14abd54503f7c43fbd, type: 3}
+  explosionBoss: {fileID: 8300000, guid: b9795a3df5948ff4097a294d7b4a9abd, type: 3}
+  stageComplete: {fileID: 8300000, guid: b52881ee82fb1344fa4fcaa5eba3bfb9, type: 3}
 --- !u!1 &5657546337314775945
 GameObject:
   m_ObjectHideFlags: 0

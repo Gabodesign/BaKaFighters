@@ -25,6 +25,7 @@ public class ShieldPickups : MonoBehaviour
 
         consumato = true;
         if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
+        AudioManager.instance.PlaySFX(AudioManager.instance.powerupShield);
         Destroy(gameObject);
     }
 }

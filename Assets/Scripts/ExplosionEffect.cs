@@ -14,8 +14,11 @@ public static class ExplosionEffect
     /// <param name="position">Dove far esplodere.</param>
     /// <param name="color">Colore principale delle scintille.</param>
     /// <param name="size">Moltiplicatore di grandezza (1 = nemico normale, 2-3 = grosso).</param>
-    public static void Play(Vector3 position, Color color, float size = 1f)
+    /// <param name="sprite">Immagine di ogni particella. Se è null si usa un cerchietto morbido.</param>
+    public static void Play(Vector3 position, Color color, float size = 1f, Sprite sprite = null)
     {
+        if (sprite == null) sprite = GetDefaultSprite();
+
         GameObject go = new GameObject("ExplosionEffect");
         go.transform.position = position;
 
@@ -71,7 +74,13 @@ public static class ExplosionEffect
             new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.5f), new GradientAlphaKey(0f, 1f) });
         colorOverLife.color = fade;
 
-        // --- Aspetto: quadratini piatti sopra agli sprite ---
+        // --- Immagine delle particelle: ogni particella usa lo sprite scelto ---
+        var sheet = ps.textureSheetAnimation;
+        sheet.enabled = true;
+        sheet.mode = ParticleSystemAnimationMode.Sprites;
+        sheet.AddSprite(sprite);
+
+        // --- Aspetto: sopra agli sprite del livello ---
         var renderer = go.GetComponent<ParticleSystemRenderer>();
         renderer.material = GetMaterial();
         // "Default" è il sorting layer più basso del progetto: le particelle finivano dietro a sfondo e terreno
@@ -79,6 +88,35 @@ public static class ExplosionEffect
         renderer.sortingOrder = 50;
 
         ps.Play();
+    }
+
+    private static Sprite defaultSprite;
+
+    // Cerchietto bianco con bordo sfumato, creato da codice: sostituisce i quadrati quando non c'è uno sprite scelto
+    private static Sprite GetDefaultSprite()
+    {
+        if (defaultSprite != null) return defaultSprite;
+
+        const int res = 32;
+        Texture2D tex = new Texture2D(res, res, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+
+        float center = (res - 1) * 0.5f;
+        for (int y = 0; y < res; y++)
+        {
+            for (int x = 0; x < res; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x, y), new Vector2(center, center)) / center; // 0 centro, 1 bordo
+                float alpha = Mathf.Clamp01(1f - d);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha * alpha));
+            }
+        }
+        tex.Apply();
+
+        // pixelsPerUnit = res: lo sprite misura 1 unità, così startSize è la misura reale
+        defaultSprite = Sprite.Create(tex, new Rect(0, 0, res, res), new Vector2(0.5f, 0.5f), res);
+        return defaultSprite;
     }
 
     // Materiale semplice condiviso da tutte le esplosioni (lo shader Sprites/Default è sempre incluso nella build)

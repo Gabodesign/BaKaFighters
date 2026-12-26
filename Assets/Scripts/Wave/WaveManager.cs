@@ -50,7 +50,7 @@ public class WaveManager : MonoBehaviour
         if (IsAlreadyCompleted(trigger) || state != WaveState.Scrolling) return;
 
         state = WaveState.Warning;
-        AudioManager.instance.PlaySFX(AudioManager.instance != null ? AudioManager.instance.warning : null);
+        if (AudioManager.instance != null) AudioManager.instance.PlayLoop(AudioManager.instance.warning);
         if (waveUI != null) waveUI.StartWarning();
     }
 
@@ -70,6 +70,7 @@ public class WaveManager : MonoBehaviour
         // 1. Il livello si ferma e il Warning sparisce
         if (LevelScroller.Instance != null) LevelScroller.Instance.SetScrolling(false);
         if (waveUI != null) waveUI.StopWarning();
+        if (AudioManager.instance != null) AudioManager.instance.StopLoop();
 
         // 2. Le ondate di quest'area, una dopo l'altra
         state = WaveState.Combat;

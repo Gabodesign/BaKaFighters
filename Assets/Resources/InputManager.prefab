@@ -45,3 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InputManager
   testScheme: 1
+  kiaiTriggerThreshold: 0.5

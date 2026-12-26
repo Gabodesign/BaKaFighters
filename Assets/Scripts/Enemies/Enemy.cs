@@ -11,7 +11,9 @@ public abstract class Enemy : MonoBehaviour
     [SerializeField] public bool isNormalized = true;
 
     [Header("Esplosione alla morte")]
-    [SerializeField] private Color explosionColor = new Color(1f, 0.55f, 0.1f, 1f);
+    [Tooltip("Prefab con un Particle System (vedi guida). Vuoto = esplosione di riserva creata da codice.")]
+    [SerializeField] private ParticleSystem explosionPrefab;
+    [Tooltip("Ingrandisce o rimpicciolisce l'esplosione")]
     [SerializeField] private float explosionSize = 1f;
     private Transform playerTransform;
     private Rigidbody2D rb;
@@ -109,10 +111,27 @@ public abstract class Enemy : MonoBehaviour
                 {
 
                     if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
-                    ExplosionEffect.Play(transform.position, explosionColor, explosionSize);
+                    SpawnExplosion();
                     Destroy(gameObject);
                 }
             }
+        }
+    }
+
+    // Mette in scena l'esplosione: il prefab del Particle System, oppure quella di riserva
+    private void SpawnExplosion()
+    {
+        if (explosionPrefab != null)
+        {
+            ParticleSystem fx = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+            fx.transform.localScale *= explosionSize;
+            fx.Play();
+            // Si cancella da sola quando ha finito (anche se nel prefab manca "Stop Action: Destroy")
+            Destroy(fx.gameObject, fx.main.duration + fx.main.startLifetime.constantMax);
+        }
+        else
+        {
+            ExplosionEffect.Play(transform.position, new Color(1f, 0.55f, 0.1f, 1f), explosionSize);
         }
     }
 
@@ -136,7 +155,8 @@ public abstract class Enemy : MonoBehaviour
                 if (PlayerController.Instance != null) PlayerController.Instance.AddKi(data.KiPoint);
             }
                 if (TryGetComponent(out SaveableObject saveable)) saveable.MarkDestroyed();
-            ExplosionEffect.Play(transform.position, explosionColor, explosionSize);
+            SpawnExplosion();
+            AudioManager.instance.PlaySFX(AudioManager.instance.explosionEnemy);
             Destroy(gameObject);
         }
     }
