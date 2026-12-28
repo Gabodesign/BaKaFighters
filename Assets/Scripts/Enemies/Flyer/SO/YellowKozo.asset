@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: YellowKozo
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Yellow Kozo
-  maxHealth: 5
-  moveSpeed: 1
-  scoreValue: 50
-  touchDamage: 10
+  maxHealth: 10
+  moveSpeed: 2
+  scoreValue: 100
+  touchDamage: 8
   useTouchDamage: 1
   canMove: 1
   canShoot: 1

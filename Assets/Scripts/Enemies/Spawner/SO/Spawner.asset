@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Spawner
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Spawner
-  maxHealth: 10
+  maxHealth: 20
   moveSpeed: 0
-  scoreValue: 20
+  scoreValue: 250
   touchDamage: 5
   useTouchDamage: 1
   canMove: 0

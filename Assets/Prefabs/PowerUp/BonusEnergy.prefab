@@ -192,4 +192,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthPickups
   playerTag: Player
-  healAmount: 10
+  healAmount: 25

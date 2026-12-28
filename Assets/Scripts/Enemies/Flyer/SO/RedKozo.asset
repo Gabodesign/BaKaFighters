@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: RedKozo
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Red Kozo
-  maxHealth: 5
-  moveSpeed: 1
-  scoreValue: 50
-  touchDamage: 10
+  maxHealth: 10
+  moveSpeed: 1.5
+  scoreValue: 100
+  touchDamage: 8
   useTouchDamage: 1
   canMove: 1
   canShoot: 1
-  KiPoint: 2
+  KiPoint: 4
   bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
   colorDamage: {r: 1, g: 0, b: 0, a: 1}

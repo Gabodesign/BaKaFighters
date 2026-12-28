@@ -20,7 +20,7 @@ MonoBehaviour:
     fireRate: 6
     projectileSpeed: 10
     projectilesPerShot: 1
-    spreadAngle: 1
+    spreadAngle: 0
     maxDistance: 0
     projectilePrefab: {fileID: 1406269182908934030, guid: 97ee27727eab41945bb1857c2c7ecb1b, type: 3}
   - damage: 1
@@ -31,7 +31,7 @@ MonoBehaviour:
     maxDistance: 0
     projectilePrefab: {fileID: 1406269182908934030, guid: 97ee27727eab41945bb1857c2c7ecb1b, type: 3}
   - damage: 1
-    fireRate: 6
+    fireRate: 7
     projectileSpeed: 10
     projectilesPerShot: 3
     spreadAngle: 30

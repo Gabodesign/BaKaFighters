@@ -169,4 +169,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShieldPickups
   playerTag: Player
-  shieldAmount: 20
+  shieldAmount: 15

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Lich
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Lich
-  maxHealth: 1
-  moveSpeed: 1
-  scoreValue: 50
-  touchDamage: 10
+  maxHealth: 2
+  moveSpeed: 2
+  scoreValue: 30
+  touchDamage: 8
   useTouchDamage: 1
   canMove: 1
   canShoot: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   bossName: TheBoy
   scoreValue: 3000
   victoryDelay: 3
-  maxHealth: 100
+  maxHealth: 200
   faintDuration: 15
   phaseTwoThreshold: 0.5
   introDuration: 1
@@ -37,8 +37,8 @@ MonoBehaviour:
     moveAmplitude: 3
     bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
     attackInterval: 2
-    bulletSpeed: 8
-    bulletDamage: 1
+    bulletSpeed: 10
+    bulletDamage: 2
     projectilesPerShot: 3
     volleysPerAttack: 3
     volleyInterval: 0.4
@@ -70,7 +70,7 @@ MonoBehaviour:
     bulletPrefab: {fileID: 1406269182908934030, guid: 0c66748db7b081b4283ce2edc494265f, type: 3}
     attackInterval: 2
     bulletSpeed: 10
-    bulletDamage: 2
+    bulletDamage: 5
     projectilesPerShot: 5
     volleysPerAttack: 3
     volleyInterval: 0.4
@@ -85,16 +85,16 @@ MonoBehaviour:
     limitDebrisMaxX: 10
     debrisInterval: 3
     debrisSpeed: 5
-    debrisDamage: 1
+    debrisDamage: 5
     debrisLifeTime: 6
     debrisRotationSpeed: 180
     enemyPrefabs:
     - {fileID: 1014347588851995778, guid: edccd3b1f12cf3643952e037c46316e1, type: 3}
     - {fileID: 4789495837562154370, guid: 51efe933352d0c34c9aa0a02e8fbc4bd, type: 3}
     - {fileID: 5358381935245597308, guid: 9cabe632732a68044b668200d2be0c4a, type: 3}
-    enemiesForWave: 3
+    enemiesForWave: 5
     enemyInterval: 3
-    enemySpeed: 2.5
+    enemySpeed: 10
     limitMaxEnemiesAlive: 4
     limitEnemyMinY: -3
     limitEnemyMaxY: 3

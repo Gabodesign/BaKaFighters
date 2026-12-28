@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Deathfly
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Deathfly
-  maxHealth: 1
-  moveSpeed: 10
-  scoreValue: 10
+  maxHealth: 2
+  moveSpeed: 7
+  scoreValue: 30
   touchDamage: 5
   useTouchDamage: 1
   canMove: 1

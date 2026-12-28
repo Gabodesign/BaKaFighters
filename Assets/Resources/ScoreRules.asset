@@ -24,8 +24,8 @@ MonoBehaviour:
   - minPercent: 50
     bonus: 250
   bossDefeatedBonus: 1000
-  minTotalC: 4000
-  minTotalB: 6000
-  minTotalA: 8000
-  minTotalS: 10000
-  minTotalSPlus: 15000
+  minTotalC: 6300
+  minTotalB: 8400
+  minTotalA: 10100
+  minTotalS: 11900
+  minTotalSPlus: 13000
